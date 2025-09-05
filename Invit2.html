@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invitation Anniversaire / Birthday Invitation</title>
+<style>
+  body { font-family: 'Comic Sans MS', cursive, sans-serif; text-align: center; background: linear-gradient(to bottom, #ffecd2, #fcb69f); color: #333; padding: 20px; overflow-x: hidden; }
+  h1 { color: #ff4081; font-size: 3em; margin-bottom: 0.2em; }
+  p { font-size: 1.2em; }
+  .buttons, #lang { margin: 20px 0; }
+  button { padding: 12px 25px; margin: 10px; font-size: 18px; cursor: pointer; border: none; border-radius: 12px; color: #fff; transition: transform 0.2s; }
+  button:hover { transform: scale(1.1); }
+  .accept { background-color: #4caf50; }
+  .decline { background-color: #f44336; }
+  #counters { margin-top: 15px; font-size: 1.4em; }
+  iframe { margin-top: 25px; width: 100%; height: 500px; border: none; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+  #whatsapp { display: none; margin-top: 20px; }
+  #whatsapp a { text-decoration: none; background-color: #25d366; color: white; padding: 12px 25px; border-radius: 12px; font-size: 18px; display: inline-block; box-shadow: 0 4px 8px rgba(0,0,0,0.2); transition: transform 0.2s; }
+  #whatsapp a:hover { transform: scale(1.05); }
+
+  .confetti { position: fixed; width: 10px; height: 10px; top: 0; z-index: 9999; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { 0% { transform: translateY(0) rotate(0deg); opacity:1;} 100% { transform: translateY(100vh) rotate(360deg); opacity:0;} }
+
+  .balloon { position: fixed; bottom: -100px; width: 40px; height: 60px; border-radius: 50% 50% 50% 50%; animation: rise 6s linear forwards; z-index: 9998; pointer-events: none; }
+  @keyframes rise { 0% { transform: translateY(0) rotate(0deg);} 100% { transform: translateY(-120vh) rotate(360deg);} }
+
+  .spark { position: fixed; width: 6px; height: 6px; border-radius: 50%; pointer-events: none; z-index: 9999; animation: explode 0.7s ease-out forwards; }
+  @keyframes explode { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(3) translate(var(--dx), var(--dy)); opacity: 0; } }
+</style>
+</head>
+<body>
+
+<!-- Sélecteur de langue -->
+<div id="lang">
+  <button onclick="setLanguage('fr')">FR</button>
+  <button onclick="setLanguage('en')">EN</button>
+</div>
+
+<h1 id="title">?? Invitation Anniversaire ??</h1>
+<p id="intro">Tu es invité(e) à fêter l'anniversaire de <strong>NGWA Placide Landry</strong> (Gr. NexPeLis) !</p>
+<p id="datetime"><strong>Date :</strong> Samedi 27 septembre 2025<br><strong>Heure :</strong> 15h</p>
+
+<div class="buttons">
+  <button class="accept" onclick="respond('accept')" id="acceptBtn">Accepter ?</button>
+  <button class="decline" onclick="respond('decline')" id="declineBtn">Décliner ?</button>
+</div>
+
+<div id="counters">
+  <span id="acceptedText">Acceptés:</span> <span id="accepted">0</span> | 
+  <span id="declinedText">Déclinés:</span> <span id="declined">0</span>
+</div>
+
+<!-- Google Formulaire -->
+<iframe src="https://forms.gle/eoKYjZWCL43g6tir6" title="Formulaire d'invitation"></iframe>
+
+<!-- Lien WhatsApp -->
+<div id="whatsapp">
+  <a href="https://wa.me/237670132635?text=??%20Tu%20es%20invité(e)%20à%20fêter%20l'anniversaire%20de%20NGWA%20Placide%20Landry%20le%2027%20septembre%202025!%20Regarde%20cette%20invitation%20interactive:%20https://tonlien.github.io/invitation.html" target="_blank" id="whatsappLink">
+    Partager sur WhatsApp
+  </a>
+</div>
+
+<!-- Musique -->
+<audio id="birthdayMusic" autoplay loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+  Votre navigateur ne supporte pas la musique.
+</audio>
+
+<script>
+let accepted=0, declined=0;
+let language = 'fr'; // langue par défaut
+
+const texts = {
+  fr: {
+    title: "?? Invitation Anniversaire ??",
+    intro: "Tu es invité(e) à fêter l'anniversaire de <strong>NGWA Placide Landry</strong> (Gr. NexPeLis) !",
+    datetime: "<strong>Date :</strong> Samedi 27 septembre 2025<br><strong>Heure :</strong> 15h",
+    acceptBtn: "Accepter ?",
+    declineBtn: "Décliner ?",
+    acceptedText: "Acceptés:",
+    declinedText: "Déclinés:",
+    whatsappMsg: "?? Tu es invité(e) à fêter l'anniversaire de NGWA Placide Landry le 27 septembre 2025! Regarde cette invitation interactive:"
+  },
+  en: {
+    title: "?? Birthday Invitation ??",
+    intro: "You are invited to celebrate the birthday of <strong>NGWA Placide Landry</strong> (Gr. NexPeLis)!",
+    datetime: "<strong>Date:</strong> Saturday, September 27, 2025<br><strong>Time:</strong> 3:00 PM",
+    acceptBtn: "Accept ?",
+    declineBtn: "Decline ?",
+    acceptedText: "Accepted:",
+    declinedText: "Declined:",
+    whatsappMsg: "?? You are invited to celebrate the birthday of NGWA Placide Landry on September 27, 2025! Check out this interactive invitation:"
+  }
+};
+
+function setLanguage(lang){
+  language = lang;
+  document.getElementById('title').innerHTML = texts[lang].title;
+  document.getElementById('intro').innerHTML = texts[lang].intro;
+  document.getElementById('datetime').innerHTML = texts[lang].datetime;
+  document.getElementById('acceptBtn').innerText = texts[lang].acceptBtn;
+  document.getElementById('declineBtn').innerText = texts[lang].declineBtn;
+  document.getElementById('acceptedText').innerText = texts[lang].acceptedText;
+  document.getElementById('declinedText').innerText = texts[lang].declinedText;
+  // Met à jour le lien WhatsApp
+  const msg = encodeURIComponent(texts[lang].whatsappMsg + " https://tonlien.github.io/invitation.html");
+  document.getElementById('whatsappLink').href = `https://wa.me/237670132635?text=${msg}`;
+}
+
+function respond(answer){
+  if(answer==='accept'){accepted++; document.getElementById('accepted').textContent=accepted; launchConfetti(); launchBalloons(); launchFireworks();}
+  else if(answer==='decline'){declined++; document.getElementById('declined').textContent=declined;}
+  document.getElementById('whatsapp').style.display='block';
+}
+
+function launchConfetti(){for(let i=0;i<50;i++){const c=document.createElement('div'); c.classList.add('confetti'); c.style.left=Math.random()*window.innerWidth+'px'; c.style.backgroundColor=randomColor(); c.style.animationDuration=(2+Math.random()*2)+'s'; document.body.appendChild(c); setTimeout(()=>c.remove(),4000);}}
+function launchBalloons(){for(let i=0;i<10;i++){const b=document.createElement('div'); b.classList.add('balloon'); b.style.left=Math.random()*window.innerWidth+'px'; b.style.backgroundColor=randomColor(); b.style.animationDuration=(4+Math.random()*3)+'s'; document.body.appendChild(b); setTimeout(()=>b.remove(),6000);}}
+function launchFireworks(){const x=window.innerWidth/2; const y=window.innerHeight/2; for(let i=0;i<20;i++){const s=document.createElement('div'); s.classList.add('spark'); s.style.backgroundColor=randomColor(); const dx=(Math.random()-0.5)*100+'px'; const dy=(Math.random()-0.5)*100+'px'; s.style.setProperty('--dx',dx); s.style.setProperty('--dy',dy); s.style.left=x+'px'; s.style.top=y+'px'; document.body.appendChild(s); setTimeout(()=>s.remove(),700);}}
+function randomColor(){const colors=['#ff0a54','#ff477e','#ff7096','#ff85a1','#fbb1b1','#f9bec7','#fcd5ce','#f8edeb','#ffd700','#00ffff','#ff4500','#7fff00']; return colors[Math.floor(Math.random()*colors.length)];}
+</script>
+
+</body>
+</html>
